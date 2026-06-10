@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PantiType {
+  ORPHANAGE
+  NURSING_HOME
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("admin")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admin_users")
+}
+
+model Panti {
+  id            String    @id @default(uuid())
+  name          String
+  type          PantiType
+  region        Region?
+  address       String
+  description   String?   @db.Text
+  contactPhone  String?
+  residentCount Int?
+  residentType  ResidentType?
+  photoUrls     Json      @default("[]")
+  verified      Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  /// PostGIS: geography(Point, 4326). Managed via SQL migrations.
+  geom Unsupported("geography")?
+
+  @@index([type])
+  @@index([region])
+  @@map("panti")
+}
+
+enum Region {
+  KABUPATEN_TANGERANG
+  KOTA_TANGERANG
+}
+
+enum ResidentType {
+  INTERNAL
+  EXTERNAL
+}
